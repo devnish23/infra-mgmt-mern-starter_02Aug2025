@@ -1,0 +1,50 @@
+---
+- name: CIS Baseline (RHEL) - Evidence Only
+  hosts: all
+  gather_facts: yes
+  vars:
+    cis_profile: level1_server
+    cis_results_path: "/tmp/cis_rhel_results.json"
+    cis_fix: "{{ fix | default(false) }}"
+  tasks:
+    - name: Ensure jq present (for local processing)
+      package:
+        name: jq
+        state: present
+      become: yes
+
+    - name: Check 1.1.1 - tmp mounted with nodev,nosuid,noexec (example)
+      command: mount | grep ' /tmp '
+      register: tmp_mount
+      changed_when: false
+
+    - name: Record finding 1.1.1
+      set_fact:
+        finding_111:
+          id: "1.1.1"
+          title: "/tmp configured securely"
+          passed: "{{ ('nodev' in tmp_mount.stdout) and ('nosuid' in tmp_mount.stdout) and ('noexec' in tmp_mount.stdout) }}"
+          evidence: "{{ tmp_mount.stdout | default('') }}"
+
+    - name: Aggregate results
+      set_fact:
+        cis_results:
+          benchmark: "CIS"
+          os: "{{ ansible_distribution }} {{ ansible_distribution_major_version }}"
+          profile: "{{ cis_profile }}"
+          results:
+            - "{{ finding_111 }}"
+
+    - name: Write results to file
+      copy:
+        dest: "{{ cis_results_path }}"
+        content: "{{ cis_results | to_nice_json }}"
+      delegate_to: localhost
+      run_once: true
+
+    - name: Optionally attempt remediation (example) 
+      when: cis_fix | bool and not finding_111.passed
+      block:
+        - name: Remediation would go here
+          debug:
+            msg: "Apply mount options to /tmp (placeholder)"

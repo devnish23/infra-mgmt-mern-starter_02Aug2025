@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "OfflineInventory",
+  "type": "object",
+  "required": [
+    "hostname",
+    "os",
+    "apps"
+  ],
+  "properties": {
+    "hostname": {
+      "type": "string"
+    },
+    "os": {
+      "type": "string"
+    },
+    "apps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "vendorKey",
+          "product",
+          "version"
+        ],
+        "properties": {
+          "vendorKey": {
+            "type": "string"
+          },
+          "product": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
